@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta content='ABDERRAHMANE MAHIR A02 24005066' name ='author'/>
+<meta content='ABDERRAHMANE MAHIR A02 24005066' name ='owner'/>
+<title>Examen QCM - Programmation Web</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:#fff;
+}
+header {
+    background:#fff;
+    color:#000;
+    padding:15px;
+    display:flex;
+    align-items:center;
+}
+header img {
+    height:65px;
+}
+header h1 {
+    flex:1;
+    text-align:center;
+}
+section {
+    width:80%;
+    margin:30px auto;
+    background:#fff;
+    color:#000;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+button {
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    font-size:16px;
+    margin:10px;
+}
+.primary {background:#2c5364;color:#fff}
+.secondary {background:#777;color:#fff}
+.question {
+    background:#f4f6f8;
+    margin-bottom:20px;
+    padding:15px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+}
+.question h3 {
+    font-size:2em; /* taille du texte de la question */
+    margin-left:20px;
+    flex:1;
+}
+.qnum {
+    font-size:6em; /* NUMÉRO énorme */
+    font-weight:bold;
+    margin-right:20px;
+    color:#ff0000;
+}
+label {
+    display:block;
+    margin:6px 0;
+}
+#progress {
+    height:12px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:15px;
+}
+#bar {
+    height:100%;
+    width:0%;
+    background:#2c5364;
+}
+.correct{background:#d4edda}
+.wrong{background:#f8d7da}
+.hidden{display:none}
+#timer{text-align:right;font-weight:bold}
+footer{text-align:center;padding:15px;color:#ddd}
+</style>
+</head>
+
+<body>
+
+<header>
+<img src="https://th.bing.com/th/id/R.8335edc2a1ee923961a5356bee8d654b?rik=rKoYCiCjxgnvxg&riu=http%3a%2f%2fwww.fsr.ac.ma%2fsites%2fdefault%2ffiles%2flogo2.png&ehk=asIqunuJiW6qFEUehnRzBXoQUjUgawxTEv0bf2alsEU%3d&risl=&pid=ImgRaw&r=0">
+<h1>Examen QCM – Programmation Web</h1>
+<img src="https://upload.wikimedia.org/wikipedia/fr/5/5f/Universit%C3%A9_Mohammed_V_de_Rabat_logo.png">
+</header>
+
+<section id="intro">
+<h2>📘 Carte d’examen</h2>
+<p><b>Université :</b> UM5 – FSR</p>
+<p><b>Module :</b> Programmation Web</p>
+<p><b>Type :</b> Examen QCM</p>
+<p><b>Barème :</b> 2 pts/question – Note sur 20 – Validation ≥ 10</p>
+<p><b>⛔ Toute tentative de triche est interdite</b></p>
+
+<h3>🎯 Objectifs pédagogiques</h3>
+<ul>
+<li>Comprendre HTML</li>
+<li>Comprendre CSS</li>
+<li>Comprendre JavaScript</li>
+<li>Comprendre client / serveur</li>
+</ul>
+
+<p>Tentative n° <span id="try"></span></p>
+<button class="primary" onclick="start()">Commencer l’examen</button>
+</section>
+
+<section id="exam" class="hidden">
+<div id="timer">⏱️ 15:00</div>
+<div id="progress"><div id="bar"></div></div>
+<form id="form"></form>
+<button class="primary" onclick="validate()">Valider</button>
+<button class="secondary" onclick="location.reload()">Ressayer</button>
+<div id="result" class="hidden"></div>
+<button class="secondary hidden" onclick="teacher()">Mode enseignant</button>
+<button class="secondary hidden" onclick="download()">Exporter résultat</button>
+</section>
+
+<footer>FSR – Université Mohammed V</footer>
+
+<script>
+let questions=[
+["HTML signifie ?",["Hyper Tool","Hyperlinks","HyperText","Home Tool"],2],
+["CSS sert à ?",["Dynamique","Style","Stockage","Email"],1],
+["JavaScript permet ?",["Styliser","Interactivité","Structurer","BD"],1],
+["POO est ?",["Langage","Objets","Base","Protocole"],1],
+["HTTP signifie ?",["Program","Protocol","High","Home"],1],
+["HTTPS car ?",["Rapide","Ancien","Crypté","Couleur"],2],
+["W3C est ?",["Langage","Serveur","Standards","Protocole"],2],
+["PHP sert à ?",["Styliser","Serveur","Animation","Structure"],1],
+["IP sert à ?",["Langage","Appareil","Style","BD"],1],
+["Serveur web ?",["Langage","Navigateur","Ordinateur","Câble"],2]
+];
+
+questions.sort(()=>Math.random()-0.5);
+let time=900,startTime,endTime,interval,attempt=localStorage.attempt?++localStorage.attempt:localStorage.attempt=1;
+document.getElementById("try").innerText=attempt;
+
+function start(){
+startTime=new Date();
+document.getElementById("intro").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+let f=document.getElementById("form");
+questions.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`<div class="qnum">${i+1}</div><h3>${q[0]}</h3>`+
+q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}">${a}</label>`).join("");
+f.appendChild(d);
+});
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60),s=time%60;
+document.getElementById("timer").innerText=`⏱️ ${m}:${s<10?"0":""}${s}`;
+if(time<=0)validate();
+},1000);
+}
+
+document.addEventListener("change",()=>{
+let a=new Set([...document.querySelectorAll("input:checked")].map(x=>x.name));
+document.getElementById("bar").style.width=a.size*10+"%";
+localStorage.answers=JSON.stringify([...document.querySelectorAll("input:checked")].map(x=>[x.name,x.value]));
+});
+
+function validate(){
+clearInterval(interval);
+endTime=new Date();
+let score=0,good=0;
+document.querySelectorAll(".question").forEach((q,i)=>{
+let r=q.querySelector(`input[value="${questions[i][2]}"]`);
+let c=q.querySelector("input:checked");
+q.querySelectorAll("input").forEach(x=>x.disabled=true);
+if(c&&c.value==questions[i][2]){score+=2;good++;q.classList.add("correct")}
+else q.classList.add("wrong");
+});
+let percent=good*10;
+let mention=score>=16?"Très Bien":score>=14?"Bien":score>=12?"Assez Bien":score>=10?"Passable":"Ajourné";
+let msg=score>=16?"🎉 Excellent travail":score>=12?"👍 Bon niveau":"📘 Révision recommandée";
+let r=document.getElementById("result");
+r.classList.remove("hidden");
+r.innerHTML=`Note : ${score}/20<br>${good}/10 bonnes réponses (${percent}%)<br>Mention : ${mention}<br>${msg}<br>Début : ${startTime.toLocaleTimeString()} – Fin : ${endTime.toLocaleTimeString()}`;
+document.querySelectorAll(".secondary")[1].classList.remove("hidden");
+document.querySelectorAll(".secondary")[2].classList.remove("hidden");
+}
+
+function teacher(){
+let p=prompt("Mot de passe enseignant");
+if(p==="admin")document.querySelectorAll(".correct,.wrong").forEach(x=>x.style.border="3px solid #000");
+}
+
+function download(){
+let t=document.getElementById("result").innerText;
+let a=document.createElement("a");
+a.href="data:text/plain;charset=utf-8,"+encodeURIComponent(t);
+a.download="resultat_examen.txt";
+a.click();
+}
+</script>
+
+</body>
+</html>
